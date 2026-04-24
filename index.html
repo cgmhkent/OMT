@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a3a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="口咽肌肉運動">
+<title>口咽肌肉運動紀錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=DM+Serif+Display&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1f2d; --bg2: #142535; --bg3: #1a2f40;
+    --card: #1e3448; --card2: #243d52;
+    --accent: #4db8a0; --accent2: #7edbc7; --accent3: #f0a500;
+    --text: #e8f4f0; --text2: #a8c8bc; --text3: #6a9a8e;
+    --border: #2a4a5e; --danger: #e05555; --success: #4db868;
+    --radius: 16px; --radius-sm: 10px; --nav-h: 72px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* SPLASH */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(160deg, #0a1a28 0%, #1a3a4a 60%, #0d2a3a 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    transition: opacity .6s ease;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  .splash-icon {
+    width: 100px; height: 100px; border-radius: 28px;
+    background: linear-gradient(135deg, var(--accent) 0%, #2a8a7a 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; box-shadow: 0 8px 40px rgba(77,184,160,0.4);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{transform:scale(1);box-shadow:0 8px 40px rgba(77,184,160,0.4)}
+    50%{transform:scale(1.04);box-shadow:0 12px 50px rgba(77,184,160,0.6)}
+  }
+  .splash-title { font-family:'Noto Serif TC',serif; font-size:28px; font-weight:700; color:var(--text); letter-spacing:4px; }
+  .splash-sub { color:var(--text3); font-size:14px; letter-spacing:2px; }
+  .splash-bar { width:200px; height:3px; background:var(--bg3); border-radius:99px; overflow:hidden; margin-top:10px; }
+  .splash-bar-inner { height:100%; background:var(--accent); border-radius:99px; width:0%; animation:load 1.5s ease forwards; }
+  @keyframes load { to { width:100%; } }
+
+  /* LAYOUT */
+  #app { display:none; height:100vh; flex-direction:column; overflow:hidden; }
+  #app.visible { display:flex; }
+  .header {
+    background:var(--bg2); border-bottom:1px solid var(--border);
+    padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+    order:0;
+  }
+  .nav { order:-1; }
+  .header-title { font-family:'Noto Serif TC',serif; font-size:18px; font-weight:600; letter-spacing:2px; color:var(--accent2); }
+  .header-date { font-size:13px; color:var(--text3); }
+  .panel { flex:1; overflow-y:auto; padding:16px; display:none; animation:fadeIn .3s ease; order:1; }
+  .panel.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .nav {
+    display:flex; background:var(--bg2); border-bottom:1px solid var(--border);
+    height:var(--nav-h); flex-shrink:0;
+  }
+  .nav-item {
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:5px; cursor:pointer; border:none; background:none; color:var(--text3); padding:8px 4px; position:relative; transition:all .2s;
+  }
+  .nav-item.active { color:var(--accent); }
+  .nav-item.active::after {
+    content:''; position:absolute; top:0; left:20%; right:20%;
+    height:2px; background:var(--accent); border-radius:0 0 2px 2px;
+  }
+  .nav-icon { font-size:22px; line-height:1; }
+  .nav-label { font-size: 9px; letter-spacing: 0px; white-space: nowrap; }
+
+  /* CARDS */
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:14px; }
+  .card-title { font-family:'Noto Serif TC',serif; font-size:15px; font-weight:600; color:var(--accent2); margin-bottom:14px; letter-spacing:1px; display:flex; align-items:center; gap:8px; }
+
+  /* P1 */
+  .bmi-display { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:18px; }
+  .bmi-box { background:var(--bg3); border-radius:var(--radius-sm); padding:14px 10px; text-align:center; border:1px solid var(--border); }
+  .bmi-box-label { font-size:11px; color:var(--text3); margin-bottom:6px; }
+  .bmi-box-val { font-size:22px; font-weight:700; color:var(--accent2); font-family:'DM Serif Display',serif; }
+  .bmi-box-unit { font-size:11px; color:var(--text3); }
+  .bmi-category { text-align:center; padding:8px 16px; border-radius:99px; font-size:13px; font-weight:600; margin-bottom:18px; }
+  .form-group { margin-bottom:14px; }
+  .form-label { font-size:12px; color:var(--text3); margin-bottom:6px; letter-spacing:1px; }
+  .form-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); padding:12px 14px; font-size:15px; font-family:inherit; transition:border .2s; outline:none; }
+  .form-input:focus { border-color:var(--accent); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 24px; border-radius:99px; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all .2s; letter-spacing:0.5px; font-family:inherit; }
+  .btn-primary { background:linear-gradient(135deg, var(--accent) 0%, #2a8a7a 100%); color:#fff; width:100%; }
+  .btn-primary:active { transform:scale(0.98); }
+  .disclaimer-box { background:rgba(224,85,85,0.08); border:1px solid rgba(224,85,85,0.3); border-radius:var(--radius-sm); padding:14px; font-size:12px; color:var(--text2); line-height:1.9; margin-bottom:14px; }
+  .disclaimer-warn { color:var(--danger); font-weight:700; margin-bottom:6px; font-size:13px; }
+
+  /* P2 exercises */
+  .exercise-list { display:flex; flex-direction:column; gap:12px; }
+  .exercise-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .exercise-header { padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:background .2s; }
+  .exercise-header:hover { background:rgba(77,184,160,0.06); }
+  .exercise-num { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--accent) 0%,#2a8a7a 100%); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#fff; flex-shrink:0; }
+  .exercise-name { font-size:15px; font-weight:600; color:var(--text); flex:1; }
+  .exercise-emoji { font-size:20px; }
+  .exercise-expand { color:var(--text3); transition:transform .3s; font-size:14px; }
+  .exercise-card.open .exercise-expand { transform:rotate(180deg); }
+  .exercise-body { max-height:0; overflow:hidden; transition:max-height .4s ease; }
+  .exercise-card.open .exercise-body { max-height:2000px; }
+  .exercise-body-inner { padding:0 16px 18px; }
+  .exercise-desc { font-size:13px; color:var(--text2); line-height:1.9; margin-bottom:14px; }
+  .exercise-desc p { margin-bottom:6px; }
+
+  /* inline start-timer button inside each exercise */
+  .timer-start-inline {
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px 16px; margin-bottom:14px;
+    justify-content:space-between;
+  }
+  .timer-start-label { font-size:13px; color:var(--text2); }
+  .timer-start-btn {
+    background:linear-gradient(135deg,var(--accent),#2a8a7a); color:#fff;
+    border:none; border-radius:99px; padding:8px 20px;
+    font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;
+    white-space:nowrap; transition:transform .15s;
+  }
+  .timer-start-btn:active { transform:scale(0.96); }
+  .timer-start-btn.active-timer { background:linear-gradient(135deg,var(--accent3),#c07800); }
+
+  /* Floating global timer */
+  #floatTimer {
+    position:fixed; bottom:16px; left:50%;
+    transform:translateX(-50%) translateY(120px);
+    z-index:200; width:calc(100% - 32px); max-width:400px;
+    background:var(--bg2); border:1px solid var(--accent);
+    border-radius:var(--radius); padding:14px 18px;
+    box-shadow:0 8px 40px rgba(0,0,0,0.6);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity:0; pointer-events:none;
+  }
+  #floatTimer.visible {
+    transform:translateX(-50%) translateY(0);
+    opacity:1; pointer-events:auto;
+  }
+  .ft-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .ft-name { font-size:12px; color:var(--accent2); font-weight:600; letter-spacing:0.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ft-close { background:none; border:none; color:var(--text3); font-size:18px; cursor:pointer; padding:0 0 0 8px; line-height:1; }
+  .ft-body { display:flex; align-items:center; gap:14px; }
+  .ft-display {
+    font-family:'DM Serif Display',serif; font-size:42px; color:var(--accent2);
+    line-height:1; letter-spacing:2px; transition:color .3s; flex-shrink:0;
+  }
+  .ft-display.warning { color:var(--accent3); }
+  .ft-display.danger { color:var(--danger); }
+  .ft-right { flex:1; display:flex; flex-direction:column; gap:8px; }
+  .ft-progress { height:5px; background:var(--bg3); border-radius:99px; overflow:hidden; }
+  .ft-progress-bar { height:100%; background:var(--accent); border-radius:99px; width:100%; transition:width .9s linear, background .3s; }
+  .ft-btns { display:flex; gap:6px; }
+  .ft-btn { border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; border:1px solid var(--border); background:var(--card2); color:var(--text); transition:all .15s; }
+  .ft-btn:active { transform:scale(0.96); }
+  .ft-btn.go { background:linear-gradient(135deg,var(--accent),#2a8a7a); color:#fff; border:none; }
+  .ft-btn.red { background:rgba(224,85,85,0.15); border-color:var(--danger); color:var(--danger); }
+
+  /* Video */
+  .video-section { margin-top:4px; }
+  .video-title { font-size:12px; color:var(--text3); margin-bottom:8px; }
+  .video-embed { position:relative; width:100%; padding-bottom:56.25%; border-radius:var(--radius-sm); overflow:hidden; background:#000; }
+  .video-embed iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+
+  /* All videos */
+  .all-videos-card { background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:14px; }
+  .all-videos-title { font-size:14px; font-weight:600; color:var(--accent2); margin-bottom:10px; }
+  .video-links { display:flex; flex-direction:column; gap:8px; }
+  .video-link-item { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; text-decoration:none; transition:border-color .2s; }
+  .video-link-item:hover { border-color:var(--accent); }
+  .video-link-icon { font-size:20px; flex-shrink:0; }
+  .video-link-text { flex:1; }
+  .video-link-name { font-size:13px; color:var(--text); font-weight:600; }
+  .video-link-sub { font-size:11px; color:var(--text3); }
+  .video-link-arrow { color:var(--accent); font-size:14px; }
+
+  /* P3 */
+  .today-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .today-date { font-family:'Noto Serif TC',serif; font-size:15px; color:var(--text); font-weight:600; }
+  .reset-btn { background:var(--card2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text3); padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .progress-ring-wrap { display:flex; flex-direction:column; align-items:center; margin-bottom:20px; }
+  .progress-ring-container { position:relative; width:120px; height:120px; }
+  .progress-ring svg { transform:rotate(-90deg); }
+  .progress-ring-bg { stroke:var(--bg3); }
+  .progress-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
+  .progress-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .progress-pct { font-family:'DM Serif Display',serif; font-size:28px; color:var(--accent2); line-height:1; }
+  .progress-label { font-size:11px; color:var(--text3); margin-top:2px; }
+  .progress-summary { font-size:13px; color:var(--text3); margin-top:8px; }
+  .action-list { display:flex; flex-direction:column; gap:10px; }
+  .action-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .2s; position:relative; overflow:hidden; }
+  .action-item.done { border-color:var(--success); background:rgba(77,184,104,0.08); }
+  .action-item.done::after { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--success); }
+  .action-check { width:32px; height:32px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; transition:all .2s; }
+  .action-item.done .action-check { background:var(--success); border-color:var(--success); color:#fff; }
+  .action-info { flex:1; }
+  .action-name { font-size:14px; font-weight:600; color:var(--text); }
+  .action-hint { font-size:11px; color:var(--text3); margin-top:3px; }
+  .action-emoji { font-size:22px; }
+
+  /* P4 */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .stat-box { background:var(--bg3); border-radius:var(--radius-sm); padding:14px; border:1px solid var(--border); text-align:center; }
+  .stat-val { font-family:'DM Serif Display',serif; font-size:30px; color:var(--accent2); line-height:1; }
+  .stat-label { font-size:11px; color:var(--text3); margin-top:6px; }
+  .month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .month-title { font-family:'Noto Serif TC',serif; font-size:16px; color:var(--accent2); }
+  .month-btn { background:var(--card2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); width:36px; height:36px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:14px; }
+  .cal-head { text-align:center; font-size:11px; color:var(--text3); padding:4px 0; }
+  .cal-day { aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; background:var(--bg3); border:1px solid transparent; }
+  .cal-day.empty { background:transparent; border:none; }
+  .cal-day.today { border-color:var(--accent); color:var(--accent2); font-weight:700; }
+  .cal-day.full { background:rgba(77,184,160,0.25); color:var(--accent2); }
+  .cal-day.partial { background:rgba(240,165,0,0.18); color:var(--accent3); }
+  .cal-day.none { opacity:0.4; }
+  .cal-dot { width:5px; height:5px; border-radius:50%; margin-top:2px; }
+  .cal-day.full .cal-dot { background:var(--accent); }
+  .cal-day.partial .cal-dot { background:var(--accent3); }
+  .history-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .history-table th { text-align:left; color:var(--text3); font-weight:400; font-size:11px; padding:8px 6px; border-bottom:1px solid var(--border); }
+  .history-table td { padding:10px 6px; border-bottom:1px solid rgba(42,74,94,0.5); color:var(--text2); }
+  .history-table tr:last-child td { border-bottom:none; }
+  .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600; }
+  .badge-full { background:rgba(77,184,160,0.2); color:var(--accent); }
+  .badge-partial { background:rgba(240,165,0,0.2); color:var(--accent3); }
+  .badge-none { background:rgba(224,85,85,0.2); color:var(--danger); }
+  .legend { display:flex; gap:14px; font-size:11px; color:var(--text3); margin-bottom:14px; flex-wrap:wrap; }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .legend-dot { width:10px; height:10px; border-radius:50%; }
+  .legend-dot.full { background:var(--accent); }
+  .legend-dot.partial { background:var(--accent3); }
+  .legend-dot.none { background:var(--border); }
+  .streak-banner { background:linear-gradient(135deg,rgba(240,165,0,0.15) 0%,rgba(77,184,160,0.1) 100%); border:1px solid rgba(240,165,0,0.3); border-radius:var(--radius-sm); padding:12px 16px; display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .streak-fire { font-size:28px; }
+  .streak-num { font-family:'DM Serif Display',serif; font-size:24px; color:var(--accent3); line-height:1; }
+  .streak-label { font-size:11px; color:var(--text3); }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+  .saved-toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--success); color:#fff; padding:10px 24px; border-radius:99px; font-size:14px; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; z-index:100; white-space:nowrap; }
+  .saved-toast.show { opacity:1; }
+  /* QUESTIONNAIRE */
+  .q-tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .q-tab { flex:1; padding:10px 6px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg3); color:var(--text3); font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; text-align:center; transition:all .2s; }
+  .q-tab.active { background:linear-gradient(135deg,var(--accent),#2a8a7a); color:#fff; border-color:transparent; }
+  .q-panel { display:none; }
+  .q-panel.active { display:block; }
+  .q-intro { font-size:12px; color:var(--text3); line-height:1.8; margin-bottom:16px; padding:12px; background:var(--bg3); border-radius:var(--radius-sm); border-left:3px solid var(--accent); }
+  .q-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; margin-bottom:10px; }
+  .q-item-num { font-size:11px; color:var(--accent3); font-weight:700; margin-bottom:6px; }
+  .q-item-text { font-size:13px; color:var(--text); line-height:1.7; margin-bottom:10px; }
+  .q-options { display:flex; flex-direction:column; gap:6px; }
+  .q-option { display:flex; align-items:flex-start; gap:10px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); cursor:pointer; transition:all .15s; font-size:12px; color:var(--text2); line-height:1.5; }
+  .q-option:hover { border-color:var(--accent); background:rgba(77,184,160,0.06); }
+  .q-option.selected { border-color:var(--accent); background:rgba(77,184,160,0.15); color:var(--accent2); }
+  .q-option-dot { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:1px; transition:all .15s; }
+  .q-option.selected .q-option-dot { background:var(--accent); border-color:var(--accent); }
+  .q-option.selected .q-option-dot::after { content:'✓'; font-size:10px; color:#fff; font-weight:700; }
+  .ess-scale { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:6px; }
+  .ess-opt { border:1px solid var(--border); border-radius:8px; padding:8px 4px; text-align:center; cursor:pointer; transition:all .15s; }
+  .ess-opt:hover { border-color:var(--accent); }
+  .ess-opt.selected { border-color:var(--accent); background:rgba(77,184,160,0.2); }
+  .ess-opt-num { font-family:'DM Serif Display',serif; font-size:20px; color:var(--accent2); line-height:1; }
+  .ess-opt-label { font-size:10px; color:var(--text3); margin-top:3px; }
+  .ess-opt.selected .ess-opt-label { color:var(--accent2); }
+  .score-result { border-radius:var(--radius-sm); padding:14px 16px; margin:14px 0; display:flex; align-items:center; gap:14px; }
+  .score-big { font-family:'DM Serif Display',serif; font-size:48px; line-height:1; flex-shrink:0; }
+  .score-info-label { font-size:12px; opacity:0.7; }
+  .score-info-val { font-size:14px; font-weight:700; margin-top:3px; }
+  .chart-wrap { position:relative; width:100%; }
+  .chart-legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:11px; color:var(--text3); }
+  .chart-legend-item { display:flex; align-items:center; gap:5px; }
+  .chart-legend-line { width:16px; height:3px; border-radius:2px; }
+
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-icon">🫁</div>
+  <div class="splash-title">口咽肌肉運動</div>
+  <div class="splash-sub">每日訓練・改善睡眠呼吸</div>
+  <div class="splash-bar"><div class="splash-bar-inner"></div></div>
+</div>
+
+<div id="app">
+  <div class="header">
+    <div class="header-title">🫁 口咽肌肉運動</div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+
+  <!-- P1 個人設定 -->
+  <div class="panel active" id="panel-1">
+    <div class="bmi-display">
+      <div class="bmi-box"><div class="bmi-box-label">身高</div><div class="bmi-box-val" id="displayH">--</div><div class="bmi-box-unit">cm</div></div>
+      <div class="bmi-box"><div class="bmi-box-label">體重</div><div class="bmi-box-val" id="displayW">--</div><div class="bmi-box-unit">kg</div></div>
+      <div class="bmi-box"><div class="bmi-box-label">BMI</div><div class="bmi-box-val" id="displayBMI">--</div><div class="bmi-box-unit">kg/m²</div></div>
+    </div>
+    <div class="bmi-category" id="bmiCategory" style="background:var(--bg3);color:var(--text3);">請輸入身高與體重</div>
+
+    <div class="card">
+      <div class="card-title">⚙️ 個人資訊設定</div>
+      <div class="form-group"><div class="form-label">身高 (cm)</div><input class="form-input" id="inputH" type="number" placeholder="例：165" min="100" max="220"></div>
+      <div class="form-group"><div class="form-label">體重 (kg)</div><input class="form-input" id="inputW" type="number" placeholder="例：60" min="30" max="200"></div>
+      <div class="form-group"><div class="form-label">年齡</div><input class="form-input" id="inputAge" type="number" placeholder="例：45" min="1" max="120"></div>
+      <div class="form-group"><div class="form-label">開始訓練日期</div><input class="form-input" id="inputStart" type="date"></div>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 儲存設定</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ℹ️ 關於本程式</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        打鼾與阻塞性睡眠呼吸中止症，長久以來一直是許多患者和醫師所頭痛的問題。治療上往往靠連續正壓呼吸器、口腔內牙套、或手術等方式來處理。自2000年左右開始，有研究者發現歌唱和吹奏某些樂器者，打鼾情形會有所改善，進而有不少研究針對訓練口腔咽喉與顏面肌肉功能來改善打鼾與睡眠呼吸中止症，一般稱之為「口咽運動」(oropharyngeal exercise) 或「肌功能訓練治療」(myofunctional therapy)。
+        <br><br>
+        肌肉功能的加強，自然不是一兩天所能達成的，需要每天進行，才能出現效果，加強肌肉張力，進而改善打鼾與睡眠呼吸中止。為了方便自我確實訓練，因此設計此應用程式，能跟著示範動作確實進行，並且每天記錄，督促自己達成進度，進而成為習慣。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 資料備份與還原</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.8;margin-bottom:14px;">
+        匯出功能將所有資料（訓練紀錄、個人設定、問卷分數）儲存為 JSON 檔案。<br>
+        匯入時請選擇先前匯出的 JSON 檔案，<strong style="color:var(--danger)">現有資料將被覆蓋</strong>。
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;background:linear-gradient(135deg,#4a8ab8,#2a5a8a)" onclick="exportData()">
+          📤 匯出資料
+        </button>
+        <button class="btn btn-primary" style="flex:1;background:linear-gradient(135deg,var(--accent3),#c07800)" onclick="document.getElementById('importFile').click()">
+          📥 匯入資料
+        </button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <div id="importStatus" style="margin-top:10px;font-size:12px;display:none;padding:10px;border-radius:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🤖 其他可使用的 Android 手機 App</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="https://play.google.com/store/apps/details?id=appinventor.ai_lcm3647.MFT_OSA&pcampaignid=web_share" target="_blank"
+          style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-decoration:none;transition:border-color .2s;"
+          onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2a8a7a);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🫁</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">口咽運動肌功能訓練</div>
+            <div style="font-size:11px;color:var(--text3);">在 Google Play 下載</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" style="height:28px;opacity:0.85;">
+          </div>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=appinventor.ai_lcm3647.OSAscreen&pcampaignid=web_share" target="_blank"
+          style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-decoration:none;transition:border-color .2s;"
+          onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent3),#c07800);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">📋</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">打鼾睡眠呼吸中止相關問卷</div>
+            <div style="font-size:11px;color:var(--text3);">在 Google Play 下載</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" style="height:28px;opacity:0.85;">
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <div class="disclaimer-warn">⚠️ 警語</div>
+      睡眠呼吸中止症需由醫師評估診斷與建議治療方式，本程式僅提供輔助自我練習紀錄之參考，使用前仍需經由醫師評估，勿擅自依靠此訓練而忽略其他方式改善睡眠呼吸中止症（如連續正壓呼吸器、口腔內牙套、或手術等），開發者將不負任何可能衍生之責任。
+    </div>
+  </div>
+
+  <!-- P2 練習說明 -->
+  <div class="panel" id="panel-2">
+    <div class="all-videos-card">
+      <div class="all-videos-title">🎬 完整影片資源</div>
+      <div class="video-links">
+        <a class="video-link-item" href="https://youtu.be/i3M8L6z_x8U" target="_blank">
+          <div class="video-link-icon">▶️</div>
+          <div class="video-link-text"><div class="video-link-name">10個動作完整版（25分鐘）</div><div class="video-link-sub">一次完整練習所有動作</div></div>
+          <div class="video-link-arrow">↗</div>
+        </a>
+        <a class="video-link-item" href="https://www.youtube.com/playlist?list=PLgrSAZaIdAZxtdr7Pxxs1Ja4A53zgBLdj" target="_blank">
+          <div class="video-link-icon">📋</div>
+          <div class="video-link-text"><div class="video-link-name">播放清單 (Playlist)</div><div class="video-link-sub">10個動作個別影片清單</div></div>
+          <div class="video-link-arrow">↗</div>
+        </a>
+      </div>
+    </div>
+    <div class="exercise-list" id="exerciseList"></div>
+  </div>
+
+  <!-- P3 每日動作 -->
+  <div class="panel" id="panel-3">
+    <div class="today-header">
+      <div class="today-date" id="todayDateLabel"></div>
+      <button class="reset-btn" onclick="resetToday()">🔄 重置</button>
+    </div>
+    <div class="progress-ring-wrap">
+      <div class="progress-ring-container">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle class="progress-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+          <circle class="progress-ring-fg" id="progressRing" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="progress-center">
+          <div class="progress-pct" id="progressPct">0%</div>
+          <div class="progress-label">完成度</div>
+        </div>
+      </div>
+      <div class="progress-summary" id="progressSummary">今日尚未開始訓練</div>
+    </div>
+    <div class="action-list" id="actionList"></div>
+    <div style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="saveTodayRecord()">✅ 儲存今日記錄</button>
+    </div>
+  </div>
+
+  <!-- P4 歷史記錄 -->
+  <div class="panel" id="panel-4">
+    <div id="streakBanner" class="streak-banner" style="display:none">
+      <div class="streak-fire">🔥</div>
+      <div style="flex:1">
+        <div class="streak-num" id="streakCount">0</div>
+        <div class="streak-label">天連續訓練，繼續加油！</div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-label">近3月訓練天數</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--success)" id="stat-achieved">0</div><div class="stat-label">完整達成天數</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--accent3)" id="stat-rate">0%</div><div class="stat-label">達成比例</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--accent2)" id="stat-partial">0</div><div class="stat-label">部分完成天數</div></div>
+    </div>
+    <div class="card">
+      <div class="month-nav">
+        <button class="month-btn" onclick="prevMonth()">◀</button>
+        <div class="month-title" id="calTitle"></div>
+        <button class="month-btn" onclick="nextMonth()">▶</button>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot full"></div>全部完成</div>
+        <div class="legend-item"><div class="legend-dot partial"></div>部分完成</div>
+        <div class="legend-item"><div class="legend-dot none"></div>未記錄</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 問卷分數趨勢（近3個月）</div>
+      <div class="chart-wrap">
+        <canvas id="scoreChart" height="200"></canvas>
+      </div>
+      <div class="chart-legend">
+        <div class="chart-legend-item"><div class="chart-legend-line" style="background:#4db8a0"></div>ESS 嗜睡分數</div>
+        <div class="chart-legend-item"><div class="chart-legend-line" style="background:#f0a500"></div>SOS 打鼾 Q1 自評</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 近期紀錄明細</div>
+      <table class="history-table">
+        <thead><tr><th>日期</th><th>完成</th><th>共</th><th>狀態</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- P5 問卷評量 -->
+  <div class="panel" id="panel-5">
+    <div class="q-tabs">
+      <button class="q-tab active" onclick="switchQ('ess')">ESS 嗜睡量表</button>
+      <button class="q-tab" onclick="switchQ('sos')">SOS 打鼾問卷</button>
+      <button class="q-tab" onclick="switchQ('sbps')">SBPS 配偶問卷</button>
+    </div>
+
+    <!-- ESS -->
+    <div class="q-panel active" id="qp-ess">
+      <div class="q-intro">
+        請圈選最近一段時間，在以下不同情況中<strong style="color:var(--accent2)">打瞌睡</strong>（不單只是感覺疲倦）的頻率。若您從未有過其中的一些狀況，也請盡量選<strong style="color:var(--accent2)">最接近</strong>的答案。
+      </div>
+      <div id="essItems"></div>
+      <div class="score-result" id="essScoreBox" style="display:none"></div>
+      <button class="btn btn-primary" onclick="submitESS()">計算 ESS 分數並儲存</button>
+    </div>
+
+    <!-- SOS -->
+    <div class="q-panel" id="qp-sos">
+      <div class="q-intro">過去四週來關於您自己打鼾情形的問卷。</div>
+      <div id="sosItems"></div>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="submitSOS()">儲存 SOS 問卷</button>
+    </div>
+
+    <!-- SBPS -->
+    <div class="q-panel" id="qp-sbps">
+      <div class="q-intro">由配偶或共床同伴填寫，描述您配偶的打鼾情形。</div>
+      <div id="sbpsItems"></div>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="submitSBPS()">儲存 SBPS 問卷</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-item active" onclick="switchTab(1)"><div class="nav-icon">⚙️</div><div class="nav-label">個人設定</div></button>
+    <button class="nav-item" onclick="switchTab(2)"><div class="nav-icon">📖</div><div class="nav-label">練習說明</div></button>
+    <button class="nav-item" onclick="switchTab(3)"><div class="nav-icon">🏋️</div><div class="nav-label">每日動作</div></button>
+    <button class="nav-item" onclick="switchTab(5)"><div class="nav-icon">📝</div><div class="nav-label">問卷評量</div></button>
+    <button class="nav-item" onclick="switchTab(4)"><div class="nav-icon">📊</div><div class="nav-label">歷史記錄</div></button>
+  </div>
+</div>
+
+<!-- Floating Global Timer -->
+<div id="floatTimer">
+  <div class="ft-header">
+    <div class="ft-name" id="ftName">⏱ 計時器</div>
+    <button class="ft-close" onclick="ftClose()">✕</button>
+  </div>
+  <div class="ft-body">
+    <div class="ft-display" id="ftDisplay">3:00</div>
+    <div class="ft-right">
+      <div class="ft-progress"><div class="ft-progress-bar" id="ftBar"></div></div>
+      <div class="ft-btns">
+        <button class="ft-btn go" id="ftBtnStart" onclick="ftStart()">▶ 開始</button>
+        <button class="ft-btn" id="ftBtnPause" onclick="ftPause()" style="display:none">⏸ 暫停</button>
+        <button class="ft-btn red" onclick="ftReset()">↺ 重置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="saved-toast" id="toast"></div>
+
+<script>
+const EXERCISES = [
+  { name:'軟顎上提', emoji:'🗣️',
+    desc:'發「ㄚ」（啊）和「ㄎ」（科）的聲音，藉此上提軟顎。\n熟悉動作之後，可以不發出聲音，僅做出軟顎上提動作即可。\n可連續發音讓軟顎持續上提（等長運動），或間斷式發音，讓軟顎反覆上提（等張運動）。',
+    videoId:'PpuATk4dwO0' },
+  { name:'舌尖頂顎滑動', emoji:'👅',
+    desc:'張開口，舌尖頂著上顎，反覆由前往後滑動。',
+    videoId:'_QUOFKL92yg' },
+  { name:'舌頭上吸貼顎', emoji:'⬆️',
+    desc:'張開口，舌頭向上提，用力吸讓整個舌頭貼著上顎。',
+    videoId:'RaI0JPF6RwA' },
+  { name:'舌根後壓口底', emoji:'↩️',
+    desc:'張開口，舌頭用力向後頂口底部，並保持舌尖接觸到下門牙。',
+    videoId:'BEHthlEUetQ' },
+  { name:'刷舌頭上側面', emoji:'🪥',
+    desc:'張開口，舌頭在口底部，用牙刷反覆刷舌頭中段的上表面和側面。',
+    videoId:'ph0vaaY_dJI' },
+  { name:'手指口內頂頰肌', emoji:'☝️',
+    desc:'手指伸入口腔內，向外推頰肌，同時頰肌用力頂著手指，兩側反覆進行。',
+    videoId:'rR2UzAdlWkY' },
+  { name:'下巴上提側移動', emoji:'↕️',
+    desc:'交替著讓下巴上提和側向移動（左上、右上），張口和閉口都進行。',
+    videoId:'bH3jLZcgcHE' },
+  { name:'臉頰鼓氣與內吸', emoji:'🎈',
+    desc:'閉口用力鼓起兩頰，做吹氣球狀，可維持鼓起和反覆鼓起動作。\n閉口靠頰肌用力吸，讓兩頰內吸，可維持凹下和反覆內吸動作。',
+    videoId:'Z2KCqSJEGkg' },
+  { name:'閉口噘唇與內吸', emoji:'💋',
+    desc:'閉口用力噘唇像要親吻，可維持動作和反覆噘唇動作。\n緊閉雙唇用力內吸嘴唇，可維持動作和反覆內吸動作。',
+    videoId:'2LXqGzZ1OhE' },
+  { name:'咀嚼與吞嚥動作', emoji:'🍽️',
+    desc:'咀嚼時，在上顎用舌頭兩側交替咀嚼，吞嚥時，閉著口，注意嘴周圍不要用力。',
+    videoId:'0a-H7u7wNrs' }
+];
+
+const TIMER_TOTAL = 180;
+
+let profile = JSON.parse(localStorage.getItem('oralProfile') || '{}');
+let records = JSON.parse(localStorage.getItem('oralRecords') || '{}');
+let todayChecks = {};
+let calYear, calMonth;
+
+// 使用本地時間避免時區偏移問題
+function localDateStr(d) {
+  const dt = d || new Date();
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+const todayStr = localDateStr();
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('app').classList.add('visible');
+    init();
+  }, 1800);
+});
+
+function init() {
+  const d = new Date();
+  document.getElementById('headerDate').textContent = d.toLocaleDateString('zh-TW', {month:'long',day:'numeric',weekday:'short'});
+  document.getElementById('todayDateLabel').textContent = '📅 ' + d.toLocaleDateString('zh-TW', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  loadProfile(); buildExerciseList(); buildActionList(); loadTodayChecks(); updateProgress();
+  calYear = d.getFullYear(); calMonth = d.getMonth();
+  renderCalendar(); renderHistoryTable(); renderStats(); renderStreak();
+}
+
+/* PROFILE */
+function loadProfile() {
+  if (profile.height) document.getElementById('inputH').value = profile.height;
+  if (profile.weight) document.getElementById('inputW').value = profile.weight;
+  if (profile.age) document.getElementById('inputAge').value = profile.age;
+  if (profile.startDate) document.getElementById('inputStart').value = profile.startDate;
+  updateBMIDisplay();
+}
+function saveProfile() {
+  profile.height = parseFloat(document.getElementById('inputH').value) || 0;
+  profile.weight = parseFloat(document.getElementById('inputW').value) || 0;
+  profile.age = parseInt(document.getElementById('inputAge').value) || 0;
+  profile.startDate = document.getElementById('inputStart').value;
+  localStorage.setItem('oralProfile', JSON.stringify(profile));
+  updateBMIDisplay(); showToast('✅ 個人設定已儲存');
+}
+function updateBMIDisplay() {
+  const h = profile.height, w = profile.weight;
+  document.getElementById('displayH').textContent = h || '--';
+  document.getElementById('displayW').textContent = w || '--';
+  const cat = document.getElementById('bmiCategory');
+  if (h && w) {
+    const bmi = (w / ((h/100)**2)).toFixed(1);
+    document.getElementById('displayBMI').textContent = bmi;
+    const [label,bg,color] = bmi<18.5 ? ['體重過輕','rgba(77,184,160,0.15)','var(--accent2)'] :
+      bmi<24 ? ['正常體重','rgba(77,184,104,0.15)','var(--success)'] :
+      bmi<27 ? ['體重過重','rgba(240,165,0,0.15)','var(--accent3)'] :
+               ['肥胖','rgba(224,85,85,0.15)','var(--danger)'];
+    cat.textContent = `BMI ${bmi} — ${label}`; cat.style.background = bg; cat.style.color = color;
+  } else {
+    document.getElementById('displayBMI').textContent = '--';
+    cat.textContent = '請輸入身高體重'; cat.style.background = 'var(--bg3)'; cat.style.color = 'var(--text3)';
+  }
+}
+
+/* EXERCISES */
+function buildExerciseList() {
+  document.getElementById('exerciseList').innerHTML = EXERCISES.map((ex, i) => {
+    const descHtml = ex.desc.split('\n').map(l => `<p>${l}</p>`).join('');
+    return `<div class="exercise-card" id="ex-${i}">
+      <div class="exercise-header" onclick="toggleExercise(${i})">
+        <div class="exercise-num">${i+1}</div>
+        <div class="exercise-name">${ex.name}</div>
+        <div class="exercise-emoji">${ex.emoji}</div>
+        <div class="exercise-expand">▼</div>
+      </div>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <div class="exercise-desc">${descHtml}</div>
+          <div class="video-section">
+            <div class="video-title">🎬 動作示範影片</div>
+            <div class="video-embed">
+              <iframe src="https://www.youtube.com/embed/${ex.videoId}?rel=0&modestbranding=1"
+                title="${ex.name}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen loading="lazy"></iframe>
+            </div>
+          </div>
+          <div class="timer-start-inline" style="margin-top:12px;">
+            <div class="timer-start-label">⏱ 3 分鐘計時器</div>
+            <button class="timer-start-btn" id="tsb${i}" onclick="ftActivate(${i})">▶ 開始計時</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleExercise(i) { document.getElementById(`ex-${i}`).classList.toggle('open'); }
+
+/* FLOATING GLOBAL TIMER */
+let ftInterval = null;
+let ftRemaining = TIMER_TOTAL;
+let ftRunning = false;
+let ftActiveIdx = -1;
+
+function ftActivate(i) {
+  // Reset previous active button style
+  if (ftActiveIdx >= 0 && ftActiveIdx !== i) {
+    const prevBtn = document.getElementById(`tsb${ftActiveIdx}`);
+    if (prevBtn) { prevBtn.textContent = '▶ 開始計時'; prevBtn.classList.remove('active-timer'); }
+  }
+  // If clicking same exercise while timer running, just show the float timer
+  if (ftActiveIdx === i && ftRunning) {
+    document.getElementById('floatTimer').classList.add('visible');
+    return;
+  }
+  // Stop current if any
+  clearInterval(ftInterval); ftRunning = false;
+  ftActiveIdx = i;
+  ftRemaining = TIMER_TOTAL;
+  document.getElementById('ftName').textContent = `⏱ 動作${i+1}：${EXERCISES[i].name}`;
+  ftRenderDisplay();
+  document.getElementById('floatTimer').classList.add('visible');
+  document.getElementById('ftBtnStart').style.display = '';
+  document.getElementById('ftBtnPause').style.display = 'none';
+  // Update button style
+  document.querySelectorAll('.timer-start-btn').forEach((b,idx) => {
+    b.textContent = idx === i ? '⏱ 計時中' : '▶ 開始計時';
+    b.classList.toggle('active-timer', idx === i);
+  });
+  // Auto-start
+  ftStart();
+}
+
+function ftStart() {
+  if (ftRunning) return;
+  ftRunning = true;
+  document.getElementById('ftBtnStart').style.display = 'none';
+  document.getElementById('ftBtnPause').style.display = '';
+  ftInterval = setInterval(() => {
+    ftRemaining--;
+    ftRenderDisplay();
+    if (ftRemaining <= 0) {
+      clearInterval(ftInterval); ftRunning = false;
+      ftFinished();
+    }
+  }, 1000);
+}
+
+function ftPause() {
+  clearInterval(ftInterval); ftRunning = false;
+  document.getElementById('ftBtnStart').style.display = '';
+  document.getElementById('ftBtnPause').style.display = 'none';
+}
+
+function ftReset() {
+  clearInterval(ftInterval); ftRunning = false;
+  ftRemaining = TIMER_TOTAL;
+  ftRenderDisplay();
+  document.getElementById('ftBtnStart').style.display = '';
+  document.getElementById('ftBtnPause').style.display = 'none';
+}
+
+function ftClose() {
+  document.getElementById('floatTimer').classList.remove('visible');
+}
+
+function ftRenderDisplay() {
+  const m = Math.floor(ftRemaining/60), s = ftRemaining % 60;
+  const disp = document.getElementById('ftDisplay');
+  const bar = document.getElementById('ftBar');
+  disp.textContent = `${m}:${String(s).padStart(2,'0')}`;
+  bar.style.width = (ftRemaining / TIMER_TOTAL * 100) + '%';
+  disp.className = 'ft-display' + (ftRemaining<=30 ? ' danger' : ftRemaining<=60 ? ' warning' : '');
+  bar.style.background = ftRemaining<=30 ? 'var(--danger)' : ftRemaining<=60 ? 'var(--accent3)' : 'var(--accent)';
+}
+
+function ftFinished() {
+  const disp = document.getElementById('ftDisplay');
+  disp.textContent = '完成！'; disp.style.color = 'var(--success)';
+  document.getElementById('ftBtnStart').style.display = '';
+  document.getElementById('ftBtnPause').style.display = 'none';
+  const name = ftActiveIdx >= 0 ? `動作${ftActiveIdx+1}「${EXERCISES[ftActiveIdx].name}」` : '';
+  showToast(`🎉 ${name}計時完成！`);
+  // Reset active button
+  if (ftActiveIdx >= 0) {
+    const btn = document.getElementById(`tsb${ftActiveIdx}`);
+    if (btn) { btn.textContent = '▶ 開始計時'; btn.classList.remove('active-timer'); }
+  }
+  setTimeout(() => {
+    ftRemaining = TIMER_TOTAL; disp.style.color = ''; ftRenderDisplay();
+  }, 3000);
+}
+
+/* ACTIONS */
+function buildActionList() {
+  document.getElementById('actionList').innerHTML = EXERCISES.map((ex,i) => `
+    <div class="action-item" id="action-${i}" onclick="toggleAction(${i})">
+      <div class="action-check" id="chk-${i}"><span id="chi-${i}">○</span></div>
+      <div class="action-info">
+        <div class="action-name">${i+1}. ${ex.name}</div>
+        <div class="action-hint">${ex.desc.split('\n')[0].substring(0,40)}…</div>
+      </div>
+      <div class="action-emoji">${ex.emoji}</div>
+    </div>`).join('');
+}
+function loadTodayChecks() {
+  const s = records[todayStr]; todayChecks = s ? {...s.checks} : {}; refreshUI();
+}
+function toggleAction(i) { todayChecks[i] = !todayChecks[i]; refreshUI(); }
+function refreshUI() {
+  EXERCISES.forEach((_,i) => {
+    const done = todayChecks[i];
+    document.getElementById(`action-${i}`).classList.toggle('done', !!done);
+    document.getElementById(`chi-${i}`).textContent = done ? '✓' : '○';
+  });
+  updateProgress();
+}
+function updateProgress() {
+  const done = Object.values(todayChecks).filter(Boolean).length, total = EXERCISES.length;
+  const pct = Math.round(done/total*100);
+  document.getElementById('progressRing').style.strokeDashoffset = 314 - pct/100*314;
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('progressSummary').textContent =
+    done===0 ? '今日尚未開始訓練' :
+    done===total ? '🎉 今日全部動作完成！' :
+    `已完成 ${done} / ${total} 項動作`;
+}
+function saveTodayRecord() {
+  const done = Object.values(todayChecks).filter(Boolean).length;
+  records[todayStr] = { checks:{...todayChecks}, done, total:EXERCISES.length };
+  localStorage.setItem('oralRecords', JSON.stringify(records));
+  showToast('✅ 今日記錄已儲存');
+  renderCalendar(); renderHistoryTable(); renderStats(); renderStreak();
+}
+function resetToday() {
+  if (!confirm('確定要重置今日的所有記錄？')) return;
+  todayChecks = {}; refreshUI(); showToast('🔄 今日記錄已重置');
+}
+
+/* HISTORY */
+function renderStats() {
+  const ago = new Date(); ago.setMonth(ago.getMonth()-3);
+  let total=0, achieved=0, partial=0;
+  Object.entries(records).forEach(([ds,r]) => {
+    const [y,m,d] = ds.split('-').map(Number);
+    if (new Date(y,m-1,d)>=ago && r.done>0) { total++; if(r.done===r.total) achieved++; else partial++; }
+  });
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-achieved').textContent = achieved;
+  document.getElementById('stat-rate').textContent = total ? Math.round(achieved/total*100)+'%' : '0%';
+  document.getElementById('stat-partial').textContent = partial;
+}
+function renderStreak() {
+  let streak=0, d=new Date();
+  while(true) {
+    const s=localDateStr(d), r=records[s];
+    if(r&&r.done===r.total){streak++;d.setDate(d.getDate()-1);}else break;
+  }
+  document.getElementById('streakCount').textContent = streak;
+  document.getElementById('streakBanner').style.display = streak>0?'flex':'none';
+}
+function renderCalendar() {
+  document.getElementById('calTitle').textContent = `${calYear} 年 ${calMonth+1} 月`;
+  const grid = document.getElementById('calGrid');
+  let html = ['日','一','二','三','四','五','六'].map(d=>`<div class="cal-head">${d}</div>`).join('');
+  const first = new Date(calYear,calMonth,1).getDay();
+  const last = new Date(calYear,calMonth+1,0).getDate();
+  for(let i=0;i<first;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=last;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const r=records[ds]; const isTd=ds===todayStr;
+    let cls='cal-day', dot='';
+    if(isTd) cls+=' today';
+    if(r){ if(r.done===r.total){cls+=' full';dot='<div class="cal-dot"></div>';}else if(r.done>0){cls+=' partial';dot='<div class="cal-dot"></div>';}else cls+=' none'; }
+    html+=`<div class="${cls}">${d}${dot}</div>`;
+  }
+  grid.innerHTML=html;
+}
+function prevMonth(){if(--calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function nextMonth(){if(++calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+function renderHistoryTable() {
+  const tbody = document.getElementById('historyBody');
+  const keys = Object.keys(records).sort((a,b)=>b.localeCompare(a)).slice(0,30);
+  if(!keys.length){tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px;">尚無記錄</td></tr>`;return;}
+  tbody.innerHTML = keys.map(ds=>{
+    const r=records[ds];
+    // Parse as local date by splitting manually to avoid UTC offset
+    const [y,m,d] = ds.split('-').map(Number);
+    const label = new Date(y,m-1,d).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'});
+    const [badge,status]=r.done===r.total?['badge-full','全部完成']:r.done>0?['badge-partial','部分完成']:['badge-none','未完成'];
+    return `<tr><td>${label}</td><td style="color:var(--accent2);font-weight:600">${r.done}</td><td style="color:var(--text3)">${r.total}</td><td><span class="badge ${badge}">${status}</span></td></tr>`;
+  }).join('');
+}
+
+/* TAB */
+const NAV_ORDER = [1,2,3,5,4];
+function switchTab(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  const navIdx = NAV_ORDER.indexOf(n);
+  if (navIdx>=0) document.querySelectorAll('.nav-item')[navIdx].classList.add('active');
+  if(n===4){renderCalendar();renderHistoryTable();renderStats();renderStreak();renderScoreChart();}
+  if(n===5){buildQuestionnaires();}
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* QUESTIONNAIRE DATA */
+const ESS_ITEMS = [
+  '坐著閱讀時',
+  '看電視時',
+  '在公眾場合安靜坐著（如在戲院或會議中）',
+  '坐車連續超過一小時（不包含自己開車）',
+  '在下午躺下休息時',
+  '坐著與人交談時',
+  '沒有喝酒的情況下，在午餐後安靜坐著時',
+  '開車中遇到交通問題而停下數分鐘時'
+];
+const ESS_LABELS = ['從未','很少','一半以上','幾乎都會'];
+
+const SOS_ITEMS = [
+  { text:'就你所知，過去四週來，當你睡著後有打鼾嗎？', opts:['每天都會','大部分時間會','有時候會','很少會','從來都不會','不知道'] },
+  { text:'過去四週來，你會如何描述你自己的鼾聲或別人如何描述你？', opts:['不會打鼾','輕微打鼾','有時候會','嚴重打鼾','非常非常打鼾','不知道'] },
+  { text:'我的鼾聲會吵到我自己，或是使我第二天感覺疲憊？（以上說法你覺得正確嗎？）', opts:['完全正確，我就是這樣','有一點對','我不知道','錯誤','絕對錯誤'] },
+  { text:'過去四週來，你打鼾的情形影響到你的正常睡眠及日常精神狀況有多嚴重？', opts:['完全不會','有一點','中等程度','嚴重','非常非常嚴重'] },
+  { text:'你的打鼾干擾到你的配偶嗎？', opts:['非常非常的嚴重（使他/她到另一房間睡覺）','嚴重','中等程度','有一點','完全不會','不知道'] },
+  { text:'比較一年前，你的鼾聲現在：', opts:['比一年前好很多','比一年前好一些','和一年前相同','比一年前嚴重一點','比一年前更嚴重'] },
+  { text:'你的配偶如何描述你的鼾聲？', opts:['非常非常大聲','很大聲','有點大聲','輕微的鼾聲','沒有鼾聲','不知道'] },
+  { text:'請你描述一下你的鼾聲？', opts:['我從不打鼾','我很少打鼾','我只在某些姿勢時才打鼾','我大部分的時間都會打鼾','我每天都會打鼾'] }
+];
+
+const SBPS_ITEMS = [
+  { text:'你（妳）會如何描述你（妳）配偶睡覺時的鼾聲？', opts:['非常非常大聲','很大聲','有點大聲','輕聲','完全不會','不知道'] },
+  { text:'就你所了解，你配偶在過去四週來打鼾的情形如何？', opts:['完全不會','輕微','中度','嚴重','非常非常嚴重','不知道'] },
+  { text:'過去四週內，你配偶的打鼾困擾你的次數？', opts:['非常非常的嚴重（甚至我考慮睡別的房間，或已這麼做）','嚴重','中等','有一些','完全不會','不知道'] }
+];
+
+let essAnswers = new Array(8).fill(null);
+let sosAnswers = new Array(8).fill(null);
+let sbpsAnswers = new Array(3).fill(null);
+let qBuilt = false;
+let scoreChartInstance = null;
+let qScores = JSON.parse(localStorage.getItem('oralQScores') || '[]');
+
+function switchQ(tab) {
+  document.querySelectorAll('.q-tab').forEach((b,i)=>b.classList.toggle('active',['ess','sos','sbps'][i]===tab));
+  document.querySelectorAll('.q-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`qp-${tab}`).classList.add('active');
+}
+
+function buildQuestionnaires() {
+  if (qBuilt) return;
+  qBuilt = true;
+
+  // ESS
+  const essContainer = document.getElementById('essItems');
+  essContainer.innerHTML = ESS_ITEMS.map((item,i) => `
+    <div class="q-item">
+      <div class="q-item-num">第 ${i+1} 題</div>
+      <div class="q-item-text">${item}</div>
+      <div class="ess-scale">
+        ${ESS_LABELS.map((lbl,v)=>`
+          <div class="ess-opt" id="ess-${i}-${v}" onclick="selectESS(${i},${v})">
+            <div class="ess-opt-num">${v}</div>
+            <div class="ess-opt-label">${lbl}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  // SOS
+  const sosContainer = document.getElementById('sosItems');
+  sosContainer.innerHTML = SOS_ITEMS.map((item,i) => `
+    <div class="q-item">
+      <div class="q-item-num">第 ${i+1} 題</div>
+      <div class="q-item-text">${item.text}</div>
+      <div class="q-options">
+        ${item.opts.map((o,v)=>`
+          <div class="q-option" id="sos-${i}-${v}" onclick="selectSOS(${i},${v})">
+            <div class="q-option-dot"></div>
+            <span>(${v+1}) ${o}</span>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  // SBPS
+  const sbpsContainer = document.getElementById('sbpsItems');
+  sbpsContainer.innerHTML = SBPS_ITEMS.map((item,i) => `
+    <div class="q-item">
+      <div class="q-item-num">第 ${i+1} 題</div>
+      <div class="q-item-text">${item.text}</div>
+      <div class="q-options">
+        ${item.opts.map((o,v)=>`
+          <div class="q-option" id="sbps-${i}-${v}" onclick="selectSBPS(${i},${v})">
+            <div class="q-option-dot"></div>
+            <span>(${v+1}) ${o}</span>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function selectESS(q, v) {
+  essAnswers[q] = v;
+  ESS_LABELS.forEach((_,vi) => {
+    document.getElementById(`ess-${q}-${vi}`).classList.toggle('selected', vi===v);
+  });
+  updateESSScore();
+}
+
+function updateESSScore() {
+  const answered = essAnswers.filter(a=>a!==null).length;
+  const box = document.getElementById('essScoreBox');
+  if (answered < 8) { box.style.display='none'; return; }
+  const total = essAnswers.reduce((s,v)=>s+v,0);
+  const [bg,color,label] = total<=7 ? ['rgba(77,184,104,0.15)','var(--success)','正常範圍'] :
+    total<=9 ? ['rgba(77,184,160,0.15)','var(--accent2)','灰色地帶'] :
+    total<=11 ? ['rgba(240,165,0,0.15)','var(--accent3)','輕微嗜睡'] :
+                ['rgba(224,85,85,0.15)','var(--danger)','明顯嗜睡'];
+  box.style.display='flex'; box.style.background=bg;
+  box.innerHTML = `<div class="score-big" style="color:${color}">${total}</div>
+    <div><div class="score-info-label" style="color:${color}">ESS 總分（滿分 24）</div>
+    <div class="score-info-val" style="color:${color}">${label}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">0-7正常｜8-9灰色地帶｜10-11輕微｜12+嗜睡</div></div>`;
+}
+
+function selectSOS(q, v) {
+  sosAnswers[q] = v+1;
+  SOS_ITEMS[q].opts.forEach((_,vi) => {
+    document.getElementById(`sos-${q}-${vi}`).classList.toggle('selected', vi===v);
+  });
+}
+function selectSBPS(q, v) {
+  sbpsAnswers[q] = v+1;
+  SBPS_ITEMS[q].opts.forEach((_,vi) => {
+    document.getElementById(`sbps-${q}-${vi}`).classList.toggle('selected', vi===v);
+  });
+}
+
+function submitESS() {
+  const unanswered = essAnswers.filter(a=>a===null).length;
+  if (unanswered > 0) { showToast(`⚠️ 還有 ${unanswered} 題未填寫`); return; }
+  const total = essAnswers.reduce((s,v)=>s+v,0);
+  const entry = { date: todayStr, type:'ess', score: total, answers: [...essAnswers] };
+  qScores.push(entry);
+  localStorage.setItem('oralQScores', JSON.stringify(qScores));
+  showToast(`✅ ESS 分數 ${total} 分已儲存`);
+  updateESSScore();
+}
+
+function submitSOS() {
+  const unanswered = sosAnswers.filter(a=>a===null).length;
+  if (unanswered > 0) { showToast(`⚠️ 還有 ${unanswered} 題未填寫`); return; }
+  const entry = { date: todayStr, type:'sos', answers: [...sosAnswers] };
+  qScores.push(entry);
+  localStorage.setItem('oralQScores', JSON.stringify(qScores));
+  showToast('✅ SOS 打鼾問卷已儲存');
+}
+
+function submitSBPS() {
+  const unanswered = sbpsAnswers.filter(a=>a===null).length;
+  if (unanswered > 0) { showToast(`⚠️ 還有 ${unanswered} 題未填寫`); return; }
+  const entry = { date: todayStr, type:'sbps', answers: [...sbpsAnswers] };
+  qScores.push(entry);
+  localStorage.setItem('oralQScores', JSON.stringify(qScores));
+  showToast('✅ SBPS 配偶問卷已儲存');
+}
+
+/* SCORE CHART */
+function renderScoreChart() {
+  const canvas = document.getElementById('scoreChart');
+  if (!canvas) return;
+
+  // Gather ESS and SOS data from last 3 months
+  const ago = new Date(); ago.setMonth(ago.getMonth()-3);
+  const essData = {}, sosData = {};
+  qScores.forEach(e => {
+    const [y,m,d] = e.date.split('-').map(Number);
+    if (new Date(y,m-1,d) < ago) return;
+    if (e.type==='ess') essData[e.date] = e.score;
+    if (e.type==='sos') sosData[e.date] = e.answers[0];
+  });
+
+  const allDates = [...new Set([...Object.keys(essData),...Object.keys(sosData)])].sort();
+  if (allDates.length === 0) {
+    const ctx = canvas.getContext('2d');
+    canvas.height = 80;
+    ctx.fillStyle = '#6a9a8e'; ctx.font = '13px Noto Sans TC, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('尚無問卷記錄', canvas.width/2, 40);
+    return;
+  }
+
+  const labels = allDates.map(ds => {
+    const [y,m,d] = ds.split('-').map(Number);
+    return `${m}/${d}`;
+  });
+  const essLine = allDates.map(d => essData[d] ?? null);
+  const sosLine = allDates.map(d => sosData[d] ?? null);
+
+  // Simple canvas chart
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth || 300;
+  const H = 200;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const pad = { top:16, right:16, bottom:36, left:36 };
+  const cW = W - pad.left - pad.right;
+  const cH = H - pad.top - pad.bottom;
+
+  // Background
+  ctx.fillStyle = '#1a2f40'; ctx.fillRect(0,0,W,H);
+
+  // Grid lines
+  const maxESS = 24;
+  for (let v=0; v<=24; v+=6) {
+    const y = pad.top + cH - (v/maxESS)*cH;
+    ctx.beginPath(); ctx.strokeStyle='rgba(42,74,94,0.8)'; ctx.lineWidth=1;
+    ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cW,y); ctx.stroke();
+    ctx.fillStyle='#6a9a8e'; ctx.font=`10px sans-serif`; ctx.textAlign='right';
+    ctx.fillText(v, pad.left-4, y+3);
+  }
+
+  // X labels
+  const step = Math.max(1, Math.floor(labels.length/6));
+  labels.forEach((lbl,i) => {
+    if (i % step !== 0) return;
+    const x = pad.left + (i/(allDates.length-1||1))*cW;
+    ctx.fillStyle='#6a9a8e'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lbl, x, H-pad.bottom+14);
+  });
+
+  // Draw line helper
+  function drawLine(data, color, maxV) {
+    const pts = data.map((v,i) => v===null ? null : {
+      x: pad.left + (i/(allDates.length-1||1))*cW,
+      y: pad.top + cH - (v/maxV)*cH
+    });
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.lineJoin='round';
+    let started=false;
+    pts.forEach(p => {
+      if (!p) { started=false; return; }
+      if (!started) { ctx.moveTo(p.x,p.y); started=true; } else ctx.lineTo(p.x,p.y);
+    });
+    ctx.stroke();
+    // Dots
+    pts.forEach(p => {
+      if (!p) return;
+      ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2);
+      ctx.fillStyle=color; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y,2,0,Math.PI*2);
+      ctx.fillStyle='#0d1f2d'; ctx.fill();
+    });
+  }
+
+  if (Object.keys(essData).length) drawLine(essLine, '#4db8a0', 24);
+  if (Object.keys(sosData).length) drawLine(sosLine, '#f0a500', 6);
+
+  // Reference line ESS=10
+  const refY = pad.top + cH - (10/maxESS)*cH;
+  ctx.beginPath(); ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(224,85,85,0.5)'; ctx.lineWidth=1;
+  ctx.moveTo(pad.left,refY); ctx.lineTo(pad.left+cW,refY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='rgba(224,85,85,0.7)'; ctx.font='10px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('ESS 10分', pad.left+2, refY-3);
+}
+
+/* EXPORT / IMPORT */
+function exportData() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    profile: JSON.parse(localStorage.getItem('oralProfile') || '{}'),
+    records: JSON.parse(localStorage.getItem('oralRecords') || '{}'),
+    qScores: JSON.parse(localStorage.getItem('oralQScores') || '[]')
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().split('T')[0];
+  a.href = url; a.download = `口咽肌肉運動_${dateStr}.json`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  showToast('📤 資料已匯出');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('importStatus');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.version !== 1 || !data.records) throw new Error('格式不符');
+
+      if (!confirm('確定要匯入資料嗎？現有的訓練紀錄、個人設定與問卷分數將被覆蓋。')) {
+        event.target.value = ''; return;
+      }
+
+      if (data.profile) localStorage.setItem('oralProfile', JSON.stringify(data.profile));
+      if (data.records) localStorage.setItem('oralRecords', JSON.stringify(data.records));
+      if (data.qScores) localStorage.setItem('oralQScores', JSON.stringify(data.qScores));
+
+      // Reload into memory
+      profile = JSON.parse(localStorage.getItem('oralProfile') || '{}');
+      records = JSON.parse(localStorage.getItem('oralRecords') || '{}');
+      qScores = JSON.parse(localStorage.getItem('oralQScores') || '[]');
+
+      // Refresh UI
+      loadProfile();
+      loadTodayChecks();
+      renderCalendar();
+      renderHistoryTable();
+      renderStats();
+      renderStreak();
+
+      const recCount = Object.keys(data.records).length;
+      const qCount = (data.qScores || []).length;
+      statusEl.style.display = 'block';
+      statusEl.style.background = 'rgba(77,184,104,0.15)';
+      statusEl.style.color = 'var(--success)';
+      statusEl.style.border = '1px solid rgba(77,184,104,0.3)';
+      statusEl.textContent = `✅ 匯入成功！訓練紀錄 ${recCount} 筆、問卷紀錄 ${qCount} 筆`;
+      showToast('✅ 資料匯入成功');
+      setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+    } catch(err) {
+      statusEl.style.display = 'block';
+      statusEl.style.background = 'rgba(224,85,85,0.1)';
+      statusEl.style.color = 'var(--danger)';
+      statusEl.style.border = '1px solid rgba(224,85,85,0.3)';
+      statusEl.textContent = '❌ 匯入失敗：請選擇本程式匯出的 JSON 檔案';
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+</script>
+</body>
+</html>
